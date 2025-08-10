@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: bsissa-postgres
+    environment:
+      POSTGRES_USER: bsissa
+      POSTGRES_PASSWORD: bsissa
+      POSTGRES_DB: bsissa
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - bsissa-network
+
+networks:
+  bsissa-network:
+
+volumes:
+  pgdata:
