@@ -36,6 +36,7 @@ export function AuthModals({
         signIn("credentials", {
           email: registerData.email,
           password: registerData.password,
+          redirect: false,
         });
         setIsRegisterOpen(false);
         // TODO: Implement toast notification and redirect logic
@@ -78,7 +79,11 @@ export function AuthModals({
 
   const handleSignIn = (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: Implement sign in logic
+    signIn("credentials", {
+      email: loginData.email,
+      password: loginData.password,
+      redirect: false,
+    });
     console.log("Sign in data:", loginData);
     setIsSignInOpen(false);
   };

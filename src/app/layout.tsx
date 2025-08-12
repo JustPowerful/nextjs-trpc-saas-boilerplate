@@ -3,6 +3,7 @@ import { Merriweather } from "next/font/google";
 import "./globals.css";
 import Provider from "./_trpc/provider";
 import Navbar from "./_components/navbar";
+import { SessionProvider } from "next-auth/react";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -24,8 +25,10 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${Merri.variable} ${Merri.className} antialiased`}>
         <Provider>
-          <Navbar />
-          {children}
+          <SessionProvider>
+            <Navbar />
+            {children}
+          </SessionProvider>
         </Provider>
       </body>
     </html>

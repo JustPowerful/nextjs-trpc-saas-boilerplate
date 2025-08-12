@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import React from "react";
-import { ShoppingBag } from "lucide-react";
+import { Loader2, ShoppingBag, User2 } from "lucide-react";
 import { useCartStore } from "@/stores/useCartStore";
 import { AuthModals } from "./auth-modals";
 
@@ -13,9 +13,14 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 
+import { useSession } from "next-auth/react";
+
 const Navbar = () => {
   const toggleCart = useCartStore((state) => state.toggleCart);
   const isCartOpen = useCartStore((state) => state.isOpen);
+
+  const { data: session, status } = useSession();
+
   return (
     <>
       <div className="sticky top-0 left-0 h-20 bg-white dark:bg-black border-b-2 border-orange-400 flex items-center justify-between px-8">
@@ -25,10 +30,20 @@ const Navbar = () => {
           </h1>
         </div>
         <div className="flex items-center space-x-3">
-          <AuthModals
-            registerTrigger={<Button>Créer un compte</Button>}
-            signInTrigger={<Button variant="secondary">Se connecter</Button>}
-          />
+          {status === "authenticated" && (
+            <Button variant="secondary">
+              <User2 className="size-5" />
+            </Button>
+          )}
+          {status === "loading" && (
+            <Loader2 className="animate-spin size-5 text-orange-400" />
+          )}
+          {status === "unauthenticated" && (
+            <AuthModals
+              registerTrigger={<Button>Créer un compte</Button>}
+              signInTrigger={<Button variant="secondary">Se connecter</Button>}
+            />
+          )}
           <Button onClick={toggleCart}>
             <ShoppingBag className="size-5" />
           </Button>
