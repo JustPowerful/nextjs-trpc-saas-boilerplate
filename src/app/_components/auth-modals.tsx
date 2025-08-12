@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { trpc } from "../_trpc/client";
 import { Loader2 } from "lucide-react";
-import { signIn } from "@/lib/auth";
+import { signIn } from "next-auth/react";
 
 interface AuthModalsProps {
   signInTrigger: React.ReactNode;
@@ -28,11 +28,19 @@ export function AuthModals({
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
 
   // Trpc mutations
-  const {
-    data: registerMutationData,
-    mutate: createAccount,
-    isPending: registerLoading,
-  } = trpc.auth.register.useMutation();
+  const { mutate: createAccount, isPending: registerLoading } =
+    trpc.auth.register.useMutation({
+      onSuccess: (data) => {
+        console.log("Account created:", data);
+        // Automatically sign in after registration
+        signIn("credentials", {
+          email: registerData.email,
+          password: registerData.password,
+        });
+        setIsRegisterOpen(false);
+        // TODO: Implement toast notification and redirect logic
+      },
+    });
 
   // Form State
   const [loginData, setLoginData] = useState({
@@ -75,7 +83,7 @@ export function AuthModals({
     setIsSignInOpen(false);
   };
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
 
     // Basic password confirmation validation
@@ -91,16 +99,6 @@ export function AuthModals({
       email: registerData.email,
       password: registerData.password,
     });
-    //    setIsRegisterOpen(false);
-    // after createAccount mutation
-    if (registerMutationData) {
-      console.log("Account created:", registerMutationData);
-      setIsRegisterOpen(false);
-      //   signIn("credentials", {
-      //     email: registerData.email,
-      //     password: registerData.password,
-      //   });
-    }
   };
 
   return (
