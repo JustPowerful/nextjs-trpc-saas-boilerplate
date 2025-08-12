@@ -3,8 +3,8 @@
 import { Button } from "@/components/ui/button";
 import React from "react";
 import { ShoppingBag } from "lucide-react";
-
 import { useCartStore } from "@/stores/useCartStore";
+import { AuthModals } from "./auth-modals";
 
 import {
   Sheet,
@@ -26,8 +26,10 @@ const Navbar = () => {
           </h1>
         </div>
         <div className="flex items-center space-x-3">
-          <Button>Créer un compte</Button>
-          <Button variant="secondary">Se connecter</Button>
+          <AuthModals
+            registerTrigger={<Button>Créer un compte</Button>}
+            signInTrigger={<Button variant="secondary">Se connecter</Button>}
+          />
           <Button onClick={toggleCart}>
             <ShoppingBag className="size-5" />
           </Button>
@@ -37,7 +39,9 @@ const Navbar = () => {
       <Sheet open={isCartOpen} onOpenChange={toggleCart}>
         <SheetContent>
           <SheetHeader>
-            <SheetTitle>Are you absolutely sure?</SheetTitle>
+            <SheetTitle className="text-orange-400 text-2xl">
+              Mon Panier <div className="text-sm inline">(0 articles)</div>
+            </SheetTitle>
             <SheetDescription>
               This action cannot be undone. This will permanently delete your
               account and remove your data from our servers.

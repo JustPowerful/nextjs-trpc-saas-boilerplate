@@ -1,13 +1,14 @@
 import { appRouter } from "@/server";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { NextRequest } from "next/server";
+import { createContext } from "@/server/context";
 
 const handler = (req: NextRequest) => {
   return fetchRequestHandler({
     endpoint: "/api/trpc",
     req,
     router: appRouter,
-    createContext: () => ({}), // You can create a context if needed
+    createContext,
   });
 };
 
