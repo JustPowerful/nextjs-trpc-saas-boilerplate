@@ -1,7 +1,7 @@
 "use client";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import React from "react";
-import { Loader2, ShoppingBag, User2 } from "lucide-react";
+import { Loader2, LogOutIcon, ShoppingBag, User2 } from "lucide-react";
 import { useCartStore } from "@/stores/useCartStore";
 import { AuthModals } from "./auth-modals";
 
@@ -13,7 +13,16 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 
-import { useSession } from "next-auth/react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+import { signOut, useSession } from "next-auth/react";
 
 const Navbar = () => {
   const toggleCart = useCartStore((state) => state.toggleCart);
@@ -31,9 +40,36 @@ const Navbar = () => {
         </div>
         <div className="flex items-center space-x-3">
           {status === "authenticated" && (
-            <Button variant="secondary">
-              <User2 className="size-5" />
-            </Button>
+            <>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  className={buttonVariants({ variant: "secondary" })}
+                >
+                  <User2 className="size-5" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuLabel>
+                    <div>
+                      {session.user?.firstname + " " + session.user?.lastname ||
+                        "Mon Compte"}{" "}
+                    </div>
+                    <div className="text-xs text-gray-600">
+                      {session.user?.email || "Email non disponible"}
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem>Paramètres du compte</DropdownMenuItem>
+                  <DropdownMenuItem>Historique des commandes</DropdownMenuItem>
+
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-red-500"
+                    onClick={() => signOut()}
+                  >
+                    <LogOutIcon className="text-red-500" /> Déconnexion
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
           )}
           {status === "loading" && (
             <Loader2 className="animate-spin size-5 text-orange-400" />
