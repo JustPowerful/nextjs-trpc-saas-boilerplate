@@ -4,6 +4,7 @@ import "./globals.css";
 import Provider from "./_trpc/provider";
 import Navbar from "./_components/navbar";
 import { SessionProvider } from "next-auth/react";
+import "../env"; // This will validate environment variables on app startup
 
 export const metadata: Metadata = {
   title: "Create Next App",

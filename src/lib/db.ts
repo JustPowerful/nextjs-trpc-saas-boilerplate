@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import "../env"; // Validate environment variables (especially DATABASE_URL)
 
 interface Global {
   prisma: PrismaClient;

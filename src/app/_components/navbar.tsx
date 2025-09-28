@@ -35,7 +35,7 @@ const Navbar = () => {
       <div className="sticky top-0 left-0 h-20 bg-white dark:bg-black border-b-2 border-orange-400 flex items-center justify-between px-8">
         <div className="flex items-center">
           <h1 className="text-4xl font-bold  dark:text-gray-200 tracking-widest text-orange-400">
-            BSISSA
+            SaaS
           </h1>
         </div>
         <div className="flex items-center space-x-3">

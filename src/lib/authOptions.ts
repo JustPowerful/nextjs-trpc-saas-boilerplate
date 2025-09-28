@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import { JWT } from "next-auth/jwt";
 import { db } from "./db";
 import argon2 from "argon2";
+import { env } from "@/env";
 
 declare module "next-auth" {
   interface User {
@@ -89,5 +90,5 @@ export const authOptions = {
     },
   },
   session: { strategy: "jwt" },
-  secret: process.env.AUTH_SECRET,
+  secret: env.NEXTAUTH_SECRET,
 } satisfies NextAuthConfig;
