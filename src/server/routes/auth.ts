@@ -14,45 +14,43 @@ export const authRouter = router({
         lastname: z.string().min(2),
       })
     )
-    .mutation(
-      async ({ input: { firstname, lastname, email, password }, ctx }) => {
-        // Check if the account already exists
-        const exisitingAccount = await db.account.findUnique({
-          where: { email: email },
+    .mutation(async ({ input: { firstname, lastname, email, password } }) => {
+      // Check if the account already exists
+      const exisitingAccount = await db.account.findUnique({
+        where: { email: email },
+      });
+
+      if (exisitingAccount) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "An account with this email already exists.",
         });
-
-        if (exisitingAccount) {
-          throw new TRPCError({
-            code: "CONFLICT",
-            message: "An account with this email already exists.",
-          });
-        }
-
-        const hashedPassword = await argon2.hash(password);
-
-        // Create an account first
-        const account = await db.account.create({
-          data: {
-            email,
-            password: hashedPassword,
-          },
-        });
-
-        const user = await db.user.create({
-          data: {
-            firstname,
-            lastname,
-            accountId: account.id,
-          },
-        });
-
-        // Return the user data
-        return {
-          id: user.id,
-          firstname: user.firstname,
-          lastname: user.lastname,
-          email: account.email,
-        };
       }
-    ),
+
+      const hashedPassword = await argon2.hash(password);
+
+      // Create an account first
+      const account = await db.account.create({
+        data: {
+          email,
+          password: hashedPassword,
+        },
+      });
+
+      const user = await db.user.create({
+        data: {
+          firstname,
+          lastname,
+          accountId: account.id,
+        },
+      });
+
+      // Return the user data
+      return {
+        id: user.id,
+        firstname: user.firstname,
+        lastname: user.lastname,
+        email: account.email,
+      };
+    }),
 });
