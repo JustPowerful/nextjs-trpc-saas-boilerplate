@@ -22,13 +22,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import { signOut, useSession } from "next-auth/react";
+import { authClient } from "@/lib/auth-client";
 
 const Navbar = () => {
   const toggleCart = useCartStore((state) => state.toggleCart);
   const isCartOpen = useCartStore((state) => state.isOpen);
 
-  const { data: session, status } = useSession();
+  const { data: session, isPending } = authClient.useSession();
 
   return (
     <>
@@ -39,7 +39,7 @@ const Navbar = () => {
           </h1>
         </div>
         <div className="flex items-center space-x-3">
-          {status === "authenticated" && (
+          {session?.user && (
             <>
               <DropdownMenu>
                 <DropdownMenuTrigger
@@ -49,12 +49,9 @@ const Navbar = () => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
                   <DropdownMenuLabel>
-                    <div>
-                      {session.user?.firstname + " " + session.user?.lastname ||
-                        "Mon Compte"}{" "}
-                    </div>
+                    <div>{session.user.name || "Mon Compte"} </div>
                     <div className="text-xs text-gray-600">
-                      {session.user?.email || "Email non disponible"}
+                      {session.user.email || "Email non disponible"}
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuItem>Paramètres du compte</DropdownMenuItem>
@@ -63,7 +60,9 @@ const Navbar = () => {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     className="text-red-500"
-                    onClick={() => signOut()}
+                    onClick={async () => {
+                      await authClient.signOut();
+                    }}
                   >
                     <LogOutIcon className="text-red-500" /> Déconnexion
                   </DropdownMenuItem>
@@ -71,10 +70,10 @@ const Navbar = () => {
               </DropdownMenu>
             </>
           )}
-          {status === "loading" && (
+          {isPending && (
             <Loader2 className="animate-spin size-5 text-orange-400" />
           )}
-          {status === "unauthenticated" && (
+          {!session?.user && !isPending && (
             <AuthModals
               registerTrigger={<Button>Créer un compte</Button>}
               signInTrigger={<Button variant="secondary">Se connecter</Button>}

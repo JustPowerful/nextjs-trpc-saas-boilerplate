@@ -11,9 +11,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { trpc } from "../_trpc/client";
 import { Loader2 } from "lucide-react";
-import { signIn } from "next-auth/react";
+import { authClient } from "@/lib/auth-client";
 
 interface AuthModalsProps {
   signInTrigger: React.ReactNode;
@@ -27,21 +26,7 @@ export function AuthModals({
   const [isSignInOpen, setIsSignInOpen] = useState(false);
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
 
-  // Trpc mutations
-  const { mutate: createAccount, isPending: registerLoading } =
-    trpc.auth.register.useMutation({
-      onSuccess: (data) => {
-        console.log("Account created:", data);
-        // Automatically sign in after registration
-        signIn("credentials", {
-          email: registerData.email,
-          password: registerData.password,
-          redirect: false,
-        });
-        setIsRegisterOpen(false);
-        // TODO: Implement toast notification and redirect logic
-      },
-    });
+  const [registerLoading, setRegisterLoading] = useState(false);
 
   // Form State
   const [loginData, setLoginData] = useState({
@@ -77,14 +62,19 @@ export function AuthModals({
     }
   };
 
-  const handleSignIn = (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    signIn("credentials", {
+
+    const { error } = await authClient.signIn.email({
       email: loginData.email,
       password: loginData.password,
-      redirect: false,
     });
-    console.log("Sign in data:", loginData);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
     setIsSignInOpen(false);
   };
 
@@ -97,13 +87,22 @@ export function AuthModals({
       return;
     }
 
-    // TODO: Implement registration logic
-    createAccount({
-      firstname: registerData.firstname,
-      lastname: registerData.lastname,
+    setRegisterLoading(true);
+
+    const { error } = await authClient.signUp.email({
+      name: `${registerData.firstname} ${registerData.lastname}`,
       email: registerData.email,
       password: registerData.password,
     });
+
+    setRegisterLoading(false);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    setIsRegisterOpen(false);
   };
 
   return (

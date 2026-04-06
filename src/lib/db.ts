@@ -1,4 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "@/generated/prisma/client";
 import "../env"; // Validate environment variables (especially DATABASE_URL)
 
 interface Global {
@@ -7,7 +8,15 @@ interface Global {
 
 declare const global: Global;
 
-const prisma = global.prisma || new PrismaClient();
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL!,
+});
+
+const prisma =
+  global.prisma ||
+  new PrismaClient({
+    adapter,
+  });
 
 if (process.env.NODE_ENV === "development") global.prisma = prisma;
 

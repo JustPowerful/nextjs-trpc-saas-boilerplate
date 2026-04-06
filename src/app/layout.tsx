@@ -3,7 +3,6 @@ import { Merriweather } from "next/font/google";
 import "./globals.css";
 import Provider from "./_trpc/provider";
 import Navbar from "./_components/navbar";
-import { SessionProvider } from "next-auth/react";
 import "../env"; // This will validate environment variables on app startup
 
 export const metadata: Metadata = {
@@ -26,10 +25,8 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${Merri.variable} ${Merri.className} antialiased`}>
         <Provider>
-          <SessionProvider>
-            <Navbar />
-            {children}
-          </SessionProvider>
+          <Navbar />
+          {children}
         </Provider>
       </body>
     </html>
